@@ -1,49 +1,57 @@
 
-Multivariate State Space Models
-===============================
+# Multivariate State Space Models
 
-[![R-CMD-check](https://github.com/boennecd/mssm/workflows/R-CMD-check/badge.svg)](https://github.com/boennecd/mssm/actions) [![](https://www.r-pkg.org/badges/version/mssm)](https://www.r-pkg.org/badges/version/mssm) [![CRAN RStudio mirror downloads](https://cranlogs.r-pkg.org/badges/mssm)](https://cran.r-project.org/package=mssm)
+[![R-CMD-check](https://github.com/boennecd/mssm/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/boennecd/mssm/actions/workflows/R-CMD-check.yaml) [![CRAN version](https://www.r-pkg.org/badges/version/mssm)](https://CRAN.R-project.org/package=mssm) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/last-month/mssm)](https://cranlogs.r-pkg.org/)
 
-This package provides methods to estimate models of the form
+mssm estimates multivariate state space models of this form.
 
-![y\_{it} \\sim g(\\eta\_{it}),\\qquad i\\in I\_t](https://latex.codecogs.com/svg.latex?y_%7Bit%7D%20%5Csim%20g%28%5Ceta_%7Bit%7D%29%2C%5Cqquad%20i%5Cin%20I_t "y_{it} \sim g(\eta_{it}),\qquad i\in I_t")
+$$
+y_{it} \sim g(\eta_{it}),\qquad i\in I_t
+$$
 
-![\\eta\_{it} = \\vec\\gamma^\\top\\vec x\_{it} +\\vec\\beta\_t^\\top\\vec z\_{it}](https://latex.codecogs.com/svg.latex?%5Ceta_%7Bit%7D%20%3D%20%5Cvec%5Cgamma%5E%5Ctop%5Cvec%20x_%7Bit%7D%20%2B%5Cvec%5Cbeta_t%5E%5Ctop%5Cvec%20z_%7Bit%7D "\eta_{it} = \vec\gamma^\top\vec x_{it} +\vec\beta_t^\top\vec z_{it}")
+$$
+\eta_{it} = \vec\gamma^\top\vec x_{it} + \vec\beta_t^\top\vec z_{it}
+$$
 
-![\\vec\\beta\_t = F\\vec\\beta\_{t-1}+\\vec\\epsilon\_t, \\qquad \\vec\\epsilon\_t\\sim N(\\vec 0, Q)](https://latex.codecogs.com/svg.latex?%5Cvec%5Cbeta_t%20%3D%20F%5Cvec%5Cbeta_%7Bt-1%7D%2B%5Cvec%5Cepsilon_t%2C%20%5Cqquad%20%5Cvec%5Cepsilon_t%5Csim%20N%28%5Cvec%200%2C%20Q%29 "\vec\beta_t = F\vec\beta_{t-1}+\vec\epsilon_t, \qquad \vec\epsilon_t\sim N(\vec 0, Q)")
+$$
+\vec\beta_t = F\vec\beta_{t-1} + \vec\epsilon_t,\qquad \vec\epsilon_t\sim N(\vec 0, Q)
+$$
 
-where ![g](https://latex.codecogs.com/svg.latex?g "g") is simple distribution, we observe ![t=1,\\dots,T](https://latex.codecogs.com/svg.latex?t%3D1%2C%5Cdots%2CT "t=1,\dots,T") periods, and ![I\_t](https://latex.codecogs.com/svg.latex?I_t "I_t"), ![y\_{it}](https://latex.codecogs.com/svg.latex?y_%7Bit%7D "y_{it}"), ![\\vec x\_{it}](https://latex.codecogs.com/svg.latex?%5Cvec%20x_%7Bit%7D "\vec x_{it}"), and ![\\vec z\_{it}](https://latex.codecogs.com/svg.latex?%5Cvec%20z_%7Bit%7D "\vec z_{it}") are known. What is multivariate is ![\\vec y\_t = \\{y\_{it}\\}\_{i\\in I\_t}](https://latex.codecogs.com/svg.latex?%5Cvec%20y_t%20%3D%20%5C%7By_%7Bit%7D%5C%7D_%7Bi%5Cin%20I_t%7D "\vec y_t = \{y_{it}\}_{i\in I_t}") (though, ![\\vec \\beta\_t](https://latex.codecogs.com/svg.latex?%5Cvec%20%5Cbeta_t "\vec \beta_t") can also be multivariate) and this package is written to scale well in the cardinality of ![I\_t](https://latex.codecogs.com/svg.latex?I_t "I_t"). The package uses independent particle filters as suggested by Lin et al. (2005). This particular type of filter can be used in the method suggested by Poyiadjis, Doucet, and Singh (2011). I will show an example of how to use the package through the rest of the document and highlight some implementation details.
+Here $g$ is the observation distribution, and $t=1,\dots,T$ indexes the observed periods. At each period $t$, the index set $I_t$, outcomes $y_{it}$, and covariates $\vec x_{it}$ and $\vec z_{it}$ are known. The observation vector is $\vec y_t = \lbrace y_{it} \rbrace_{i\in I_t}$. The state $\vec\beta_t$ can also be multivariate. The package scales with the number of observations per period. It uses independent particle filters as in Lin et al. (2005) and approximates gradients and observed information as in Poyiadjis et al. (2011).
 
-The package can be installed from Github e.g., by calling
+## Installation
+
+The package requires R 4.1.0 or later.
+
+Install the package from CRAN.
 
 ``` r
-devtools::install_github("boennecd/mssm")
+install.packages(pkgs = "mssm")
 ```
 
-or from CRAN by calling
+Install the current source from GitHub.
 
 ``` r
-install.packages("mssm")
+devtools::install_github(repo = "boennecd/mssm")
 ```
 
-Table of Contents
------------------
+## Table of Contents
 
--   [Poisson Example](#poisson-example)
-    -   [Log-Likelihood Approximations](#log-likelihood-approximations)
-    -   [Antithetic Variables](#antithetic-variables)
-    -   [Parameter Estimation](#parameter-estimation)
-    -   [Faster Approximation](#faster-approximation)
-    -   [Approximate Observed Information Matrix](#approximate-observed-information-matrix)
--   [Supported Families](#supported-families)
--   [Fast Sum-Kernel Approximation](#fast-sum-kernel-approximation)
--   [Function Definitions](#function-definitions)
--   [References](#references)
+- [Installation](#installation)
+- [Poisson Example](#poisson-example)
+  - [Log-Likelihood Approximations](#log-likelihood-approximations)
+  - [Antithetic Variables](#antithetic-variables)
+  - [Parameter Estimation](#parameter-estimation)
+  - [Faster Approximation](#faster-approximation)
+  - [Approximate Observed Information Matrix](#approximate-observed-information-matrix)
+- [Supported Families](#supported-families)
+- [Fast Sum-Kernel Approximation](#fast-sum-kernel-approximation)
+- [Function Definitions](#function-definitions)
+- [References](#references)
 
-Poisson Example
----------------
+## Poisson Example
 
-We simulate data as follows.
+This example uses simulated Poisson counts to fit and assess a state space model.
 
 ``` r
 # simulate path of state variables 
@@ -82,7 +90,7 @@ par(mar = c(5, 4, 1, 1))
 matplot(betas, lty = 1, type = "l")
 ```
 
-![](man/figures/README-simulate-1.png)
+![](man/figures/README-simulate-1.png)<!-- -->
 
 ``` r
 # simulate observations
@@ -126,10 +134,10 @@ table(dat$y)
 ```
 
     ## 
-    ##    0    1    2    3    4    5    6    7    8    9   10   11   12   13   14 
-    ## 3881 1479  486  180   83   54   32    8    7    6    6    2    3    3    2 
-    ##   15   16   17   20   21   24   26   28 
-    ##    2    1    1    2    1    1    1    1
+    ##    0    1    2    3    4    5    6    7    8    9   10   11   12   13   14   15 
+    ## 3881 1479  486  180   83   54   32    8    7    6    6    2    3    3    2    2 
+    ##   16   17   20   21   24   26   28 
+    ##    1    1    2    1    1    1    1
 
 ``` r
 # quick smooth of number of events vs. time
@@ -138,7 +146,7 @@ plot(smooth.spline(dat$time_idx, dat$y), type = "l", xlab = "Time",
      ylab = "Number of events")
 ```
 
-![](man/figures/README-simulate-2.png)
+![](man/figures/README-simulate-2.png)<!-- -->
 
 ``` r
 # and split by those with `Z` above and below 0
@@ -151,7 +159,7 @@ with(dat, {
 })
 ```
 
-![](man/figures/README-simulate-3.png)![](man/figures/README-simulate-4.png)
+![](man/figures/README-simulate-3.png)<!-- -->![](man/figures/README-simulate-4.png)<!-- -->
 
 In the above, we simulate 312 (`n_periods`) with 100 (`n_obs`) individuals. Each individual has a fixed covariate, `X2`, and two time-varying covariates, `X1` and `Z`. One of the time-varying covariates, `Z`, has a random slope. Further, the intercept is also random.
 
@@ -167,10 +175,6 @@ summary(glm_fit)
     ## 
     ## Call:
     ## glm(formula = y ~ X1 + X2 + Z, family = poisson(), data = dat)
-    ## 
-    ## Deviance Residuals: 
-    ##    Min      1Q  Median      3Q     Max  
-    ## -2.266  -1.088  -0.767   0.395  10.913  
     ## 
     ## Coefficients:
     ##             Estimate Std. Error z value Pr(>|z|)    
@@ -195,7 +199,7 @@ logLik(glm_fit)
 
     ## 'log Lik.' -7485 (df=4)
 
-Next, we make a log-likelihood approximation with the implemented particle at the true parameters with the `mssm` function.
+Use the particle filter from `mssm()` to approximate the log-likelihood at the parameters used to simulate the data.
 
 ``` r
 library(mssm)
@@ -211,7 +215,7 @@ system.time(
 ```
 
     ##    user  system elapsed 
-    ##   2.047   0.011   0.527
+    ##   0.524   0.032   0.171
 
 ``` r
 # returns the log-likelihood approximation
@@ -260,7 +264,7 @@ mssm_obj
     ## Number of parameters           11
     ## Number of observations       6242
 
-We get a much larger log-likelihood as expected. We can plot the predicted values of state variables from the filter distribution.
+The particle filter gives a higher log-likelihood than the generalized linear model in this example. Compare the predicted states and prediction intervals with the simulated states in the plots.
 
 ``` r
 # get predicted mean and prediction interval 
@@ -282,7 +286,7 @@ for(i in 1:ncol(betas)){
 }
 ```
 
-![](man/figures/README-plot_filter-1.png)![](man/figures/README-plot_filter-2.png)
+![](man/figures/README-plot_filter-1.png)<!-- -->![](man/figures/README-plot_filter-2.png)<!-- -->
 
 We can also get predicted values from the smoothing distribution.
 
@@ -314,7 +318,7 @@ for(i in 1:ncol(betas)){
 }
 ```
 
-![](man/figures/README-show_smooths-1.png)![](man/figures/README-show_smooths-2.png)
+![](man/figures/README-show_smooths-1.png)<!-- -->![](man/figures/README-show_smooths-2.png)<!-- -->
 
 ``` r
 # compare mean square error of the two means
@@ -342,7 +346,7 @@ We can get the effective sample size at each point in time with the `get_ess` fu
 plot(ess)
 ```
 
-![](man/figures/README-show_ess-1.png)
+![](man/figures/README-show_ess-1.png)<!-- -->
 
 We can compare this what we get by using a so-called bootstrap (like) filter instead.
 
@@ -363,9 +367,9 @@ local({
 ```
 
     ##    user  system elapsed 
-    ##   1.929   0.012   0.504
+    ##   0.527   0.040   0.168
 
-![](man/figures/README-comp_boot-1.png)
+![](man/figures/README-comp_boot-1.png)<!-- -->
 
 The above is not much faster (and maybe slower in this run) as the bulk of the computation is not in the sampling step. We can also compare the log-likelihood approximation with what we get if we choose parameters close to the GLM estimates.
 
@@ -380,31 +384,49 @@ logLik(mssm_glm)
 
 ### Antithetic Variables
 
-One way to reduce the variance of the Monte Carlo estimate is to use [antithetic variables](https://en.wikipedia.org/wiki/Antithetic_variates). Two types of antithetic variables are implemented as in Durbin and Koopman (1997). That is, one balanced for location and two balanced for scale. This is currently only implemented with a t-distribution as the proposal distribution.
+One way to reduce the variance of the Monte Carlo estimate is to use [antithetic variables](https://en.wikipedia.org/wiki/Antithetic_variates). The package uses the method from Durbin and Koopman (1997) to generate one variable balanced for location and two balanced for scale. This method uses a t-distribution as the proposal distribution.
 
-We start by giving some details on the locations balanced variable. Suppose we use a t-distribution with ![\\nu](https://latex.codecogs.com/svg.latex?%5Cnu "\nu") degrees of freedom, a ![d](https://latex.codecogs.com/svg.latex?d "d") dimensional mean of ![\\mu](https://latex.codecogs.com/svg.latex?%5Cmu "\mu") and a scale matrix ![\\Sigma](https://latex.codecogs.com/svg.latex?%5CSigma "\Sigma"). We can then generate a sample by setting
+Use a t-distribution with $\nu$ degrees of freedom, a $d$-dimensional mean $\vec\mu$, and a scale matrix $\Sigma$ to generate a sample $\vec x$.
 
-![\\begin{aligned}  \\vec x &= \\vec\\mu + C \\frac{\\vec z}{\\sqrt{a / \\nu}} & \\Sigma &= CC^\\top \\\\ \\vec z &\\sim N(\\vec 0, I) & a &\\sim \\chi^2\_\\nu \\end{aligned}](https://latex.codecogs.com/svg.latex?%5Cbegin%7Baligned%7D%20%20%5Cvec%20x%20%26%3D%20%5Cvec%5Cmu%20%2B%20C%20%5Cfrac%7B%5Cvec%20z%7D%7B%5Csqrt%7Ba%20%2F%20%5Cnu%7D%7D%20%26%20%5CSigma%20%26%3D%20CC%5E%5Ctop%20%5C%5C%20%5Cvec%20z%20%26%5Csim%20N%28%5Cvec%200%2C%20I%29%20%26%20a%20%26%5Csim%20%5Cchi%5E2_%5Cnu%20%5Cend%7Baligned%7D "\begin{aligned}  \vec x &= \vec\mu + C \frac{\vec z}{\sqrt{a / \nu}} & \Sigma &= CC^\top \\ \vec z &\sim N(\vec 0, I) & a &\sim \chi^2_\nu \end{aligned}")
+$$
+\begin{aligned}
+\vec x &= \vec\mu + C \frac{\vec z}{\sqrt{a / \nu}} & \Sigma &= CC^\top \\
+\vec z &\sim N(\vec 0, I) & a &\sim \chi^2_\nu
+\end{aligned}
+$$
 
-Then the location balanced variable is
+The variable balanced for location is
 
-![\\widehat{\\vec x} = \\vec\\mu - C \\frac{\\vec z}{\\sqrt{a / \\nu}}](https://latex.codecogs.com/svg.latex?%5Cwidehat%7B%5Cvec%20x%7D%20%3D%20%5Cvec%5Cmu%20-%20C%20%5Cfrac%7B%5Cvec%20z%7D%7B%5Csqrt%7Ba%20%2F%20%5Cnu%7D%7D "\widehat{\vec x} = \vec\mu - C \frac{\vec z}{\sqrt{a / \nu}}")
+$$
+\widehat{\vec x} = \vec\mu - C \frac{\vec z}{\sqrt{a / \nu}}
+$$
 
-For the scaled balanced variables we use that
+The variables balanced for scale use this statistic.
 
-![u = \\frac{\\vec z^\\top\\vec z/ d}{a / \\nu} \\sim F(d, \\nu)](https://latex.codecogs.com/svg.latex?u%20%3D%20%5Cfrac%7B%5Cvec%20z%5E%5Ctop%5Cvec%20z%2F%20d%7D%7Ba%20%2F%20%5Cnu%7D%20%5Csim%20F%28d%2C%20%5Cnu%29 "u = \frac{\vec z^\top\vec z/ d}{a / \nu} \sim F(d, \nu)")
+$$
+u = \frac{\vec z^\top\vec z/ d}{a / \nu} \sim F(d, \nu)
+$$
 
-We then define the cumulative distribution function
+Let $Q$ be the cumulative distribution function of $U$.
 
-![k = P(U \\leq u) = Q(u)](https://latex.codecogs.com/svg.latex?k%20%3D%20P%28U%20%5Cleq%20u%29%20%3D%20Q%28u%29 "k = P(U \leq u) = Q(u)")
+$$
+k = P(U \leq u) = Q(u)
+$$
 
-and set
+Use its inverse to get the quantile at $1 - k$.
 
-![u' = Q^{-1}(1 - k)](https://latex.codecogs.com/svg.latex?u%27%20%3D%20Q%5E%7B-1%7D%281%20-%20k%29 "u' = Q^{-1}(1 - k)")
+$$
+u' = Q^{-1}(1 - k)
+$$
 
-Then the two scaled balanced variables are
+The two variables balanced for scale are
 
-![\\begin{aligned} \\widetilde{\\vec x}\_1 &= \\vec\\mu + \\sqrt{u'/u} \\cdot C \\frac{\\vec z}{\\sqrt{a / \\nu}} \\\\ \\widetilde{\\vec x}\_2 &= \\vec\\mu - \\sqrt{u'/u} \\cdot C \\frac{\\vec z}{\\sqrt{a / \\nu}} \\end{aligned}](https://latex.codecogs.com/svg.latex?%5Cbegin%7Baligned%7D%20%5Cwidetilde%7B%5Cvec%20x%7D_1%20%26%3D%20%5Cvec%5Cmu%20%2B%20%5Csqrt%7Bu%27%2Fu%7D%20%5Ccdot%20C%20%5Cfrac%7B%5Cvec%20z%7D%7B%5Csqrt%7Ba%20%2F%20%5Cnu%7D%7D%20%5C%5C%20%5Cwidetilde%7B%5Cvec%20x%7D_2%20%26%3D%20%5Cvec%5Cmu%20-%20%5Csqrt%7Bu%27%2Fu%7D%20%5Ccdot%20C%20%5Cfrac%7B%5Cvec%20z%7D%7B%5Csqrt%7Ba%20%2F%20%5Cnu%7D%7D%20%5Cend%7Baligned%7D "\begin{aligned} \widetilde{\vec x}_1 &= \vec\mu + \sqrt{u'/u} \cdot C \frac{\vec z}{\sqrt{a / \nu}} \\ \widetilde{\vec x}_2 &= \vec\mu - \sqrt{u'/u} \cdot C \frac{\vec z}{\sqrt{a / \nu}} \end{aligned}")
+$$
+\begin{aligned}
+\widetilde{\vec x}_1 &= \vec\mu + \sqrt{u'/u} \cdot C \frac{\vec z}{\sqrt{a / \nu}} \\
+\widetilde{\vec x}_2 &= \vec\mu - \sqrt{u'/u} \cdot C \frac{\vec z}{\sqrt{a / \nu}}
+\end{aligned}
+$$
 
 We will illustrate the reduction in variance of the log-likelihood estimate. To do so, we run the particle filter with and without antithetic variables multiple times below to get an estimate of the error of the approximation.
 
@@ -463,12 +485,12 @@ sapply(compare_anti, function(x){
 ```
 
     ##      no_anti w_anti
-    ## mean  0.4878 0.5402
-    ## 50%   0.4810 0.5340
-    ## 25%   0.4695 0.5207
-    ## 75%   0.4993 0.5553
-    ## 0%    0.4400 0.4910
-    ## 100%  0.5740 0.6560
+    ## mean  0.1716 0.1911
+    ## 50%   0.1720 0.1910
+    ## 25%   0.1710 0.1900
+    ## 75%   0.1720 0.1920
+    ## 0%    0.1690 0.1870
+    ## 100%  0.1760 0.2120
 
 ### Parameter Estimation
 
@@ -490,7 +512,7 @@ system.time(
     ## Mode approxmation failed at least once
 
     ##    user  system elapsed 
-    ##  31.220   0.636   7.832
+    ##   9.099   1.170   3.399
 
 ``` r
 # the function returns an object with the estimated parameters and  
@@ -543,6 +565,7 @@ opts_chunk$set(cache.path = paste0(
     file.path("README_cache", "markdown_github"), .Platform$file.sep))
 load_cache("sgd")
 -->
+
 ``` r
 # use stochastic gradient descent with averaging
 set.seed(25164416)
@@ -553,7 +576,7 @@ system.time(
 ```
 
     ##    user  system elapsed 
-    ## 227.520   1.236  53.674
+    ##   66.79    2.07   17.14
 
 ``` r
 # use Adam algorithm instead
@@ -565,7 +588,7 @@ system.time(
 ```
 
     ##    user  system elapsed 
-    ## 227.604   1.283  53.607
+    ##  66.520   1.997  17.022
 
 Plots of the approximate log-likelihoods at each iteration is shown below along with the final estimates.
 
@@ -580,13 +603,13 @@ par(mar = c(5, 4, 1, 1))
 plot(res$logLik, type = "l", ylab = "log-likelihood approximation")
 ```
 
-![](man/figures/README-show_use_sgd-1.png)
+![](man/figures/README-show_use_sgd-1.png)<!-- -->
 
 ``` r
 plot(res$grad_norm, type = "l", ylab = "approximate gradient norm")
 ```
 
-![](man/figures/README-show_use_sgd-2.png)
+![](man/figures/README-show_use_sgd-2.png)<!-- -->
 
 ``` r
 # final estimates
@@ -622,13 +645,13 @@ print(tail(resa$logLik), digits = 6) # final log-likelihood approximations
 plot(resa$logLik, type = "l", ylab = "log-likelihood approximation")
 ```
 
-![](man/figures/README-show_use_sgd-3.png)
+![](man/figures/README-show_use_sgd-3.png)<!-- -->
 
 ``` r
 plot(resa$grad_norm, type = "l", ylab = "approximate gradient norm")
 ```
 
-![](man/figures/README-show_use_sgd-4.png)
+![](man/figures/README-show_use_sgd-4.png)<!-- -->
 
 ``` r
 resa$F. 
@@ -661,6 +684,7 @@ opts_chunk$set(cache.path = paste0(
     file.path("README_cache", "markdown_github"), .Platform$file.sep))
 load_cache("cont_est")
 -->
+
 ``` r
 ll_func <- mssm(
   fixed = y ~ X1 + X2 + Z, family = poisson(), data = dat, 
@@ -676,19 +700,19 @@ system.time(
 ```
 
     ##    user  system elapsed 
-    ## 2962.58   24.67  674.59
+    ##  916.19   22.27  246.85
 
 ``` r
 plot(res_final$logLik, type = "l", ylab = "log-likelihood approximation")
 ```
 
-![](man/figures/README-show_cont_est-1.png)
+![](man/figures/README-show_cont_est-1.png)<!-- -->
 
 ``` r
 plot(res_final$grad_norm, type = "l", ylab = "approximate gradient norm")
 ```
 
-![](man/figures/README-show_cont_est-2.png)
+![](man/figures/README-show_cont_est-2.png)<!-- -->
 
 ``` r
 res_final$F. 
@@ -714,7 +738,7 @@ res_final$cfix
 
 ### Faster Approximation
 
-One drawback with the particle filter we use is that it has ![\\mathcal{O}(N^2)](https://latex.codecogs.com/svg.latex?%5Cmathcal%7BO%7D%28N%5E2%29 "\mathcal{O}(N^2)") computational complexity where ![N](https://latex.codecogs.com/svg.latex?N "N") is the number of particles. We can see this by changing the number of particles.
+One drawback with the particle filter we use is that it has $\mathcal{O}(N^2)$ computational complexity where $N$ is the number of particles. We can see this by changing the number of particles.
 
 ``` r
 local({
@@ -746,15 +770,18 @@ local({
 })
 ```
 
-    ## Unit: milliseconds
-    ##  expr     min      lq    mean median      uq     max neval
-    ##   100   68.76   69.48   69.86   70.2   70.42   70.63     3
-    ##   200  147.95  153.14  159.71  158.3  165.59  172.86     3
-    ##   400  367.42  370.75  372.86  374.1  375.58  377.09     3
-    ##   800  973.96  974.70  996.01  975.4 1007.03 1038.61     3
-    ##  1600 3268.12 3290.25 3304.28 3312.4 3322.36 3332.33     3
+    ## Warning in microbenchmark::microbenchmark(`100` = f_100(), `200` = f_200(), :
+    ## less accurate nanosecond times to avoid potential integer overflows
 
-A solution is to use the dual k-d tree method I cover later. The computational complexity is ![\\mathcal{O}(N \\log N)](https://latex.codecogs.com/svg.latex?%5Cmathcal%7BO%7D%28N%20%5Clog%20N%29 "\mathcal{O}(N \log N)") for this method which is somewhat indicated by the run times shown below.
+    ## Unit: milliseconds
+    ##  expr     min      lq    mean  median      uq     max neval
+    ##   100   59.03   59.59   59.82   60.14   60.21   60.28     3
+    ##   200   81.18   82.01   82.43   82.84   83.06   83.27     3
+    ##   400  144.28  144.50  145.41  144.73  145.97  147.21     3
+    ##   800  341.89  343.39  345.30  344.89  347.01  349.13     3
+    ##  1600 1045.90 1047.78 1048.57 1049.65 1049.91 1050.17     3
+
+A solution is to use the dual k-d tree method I cover later. The computational complexity is $\mathcal{O}(N \log N)$ for this method which is somewhat indicated by the run times shown below.
 
 ``` r
 local({
@@ -790,22 +817,29 @@ local({
 
     ## Unit: milliseconds
     ##   expr    min     lq   mean median     uq    max neval
-    ##    100  123.1  124.9  127.2  126.6  129.3  131.9     3
-    ##    200  214.3  215.1  216.4  216.0  217.5  219.0     3
-    ##    400  451.1  452.1  453.1  453.1  454.0  455.0     3
-    ##    800  909.7  917.3  924.3  924.9  931.6  938.2     3
-    ##   1600 1663.5 1693.8 1708.2 1724.1 1730.6 1737.1     3
-    ##  12800 9243.3 9261.2 9272.7 9279.1 9287.5 9295.8     3
+    ##    100  104.1  105.1  106.3  106.1  107.4  108.8     3
+    ##    200  154.5  154.7  155.7  154.9  156.4  157.9     3
+    ##    400  245.1  247.5  248.5  249.8  250.2  250.5     3
+    ##    800  393.2  394.2  504.9  395.2  560.7  726.1     3
+    ##   1600  654.2  660.7  665.3  667.2  670.8  674.3     3
+    ##  12800 4155.4 4183.8 4198.5 4212.2 4220.1 4227.9     3
 
-The `aprx_eps` controls the size of the error. To be precise about what this value does then we need to some notation for the complete likelihood (the likelihood where we observe ![\\vec\\beta\_1,\\dots,\\vec\\beta\_T](https://latex.codecogs.com/svg.latex?%5Cvec%5Cbeta_1%2C%5Cdots%2C%5Cvec%5Cbeta_T "\vec\beta_1,\dots,\vec\beta_T")s). This is
+The `aprx_eps` argument controls the approximation error. The complete likelihood treats $\vec\beta_1,\dots,\vec\beta_T$ as observed.
 
-![L = \\mu\_1(\\vec \\beta\_1)g\_1(\\vec y\_1 \\mid \\vec \\beta\_1)\\prod\_{t=2}^Tf(\\vec\\beta\_t \\mid\\vec\\beta\_{t-1})g\_t(y\_t\\mid\\beta\_t)](https://latex.codecogs.com/svg.latex?L%20%3D%20%5Cmu_1%28%5Cvec%20%5Cbeta_1%29g_1%28%5Cvec%20y_1%20%5Cmid%20%5Cvec%20%5Cbeta_1%29%5Cprod_%7Bt%3D2%7D%5ETf%28%5Cvec%5Cbeta_t%20%5Cmid%5Cvec%5Cbeta_%7Bt-1%7D%29g_t%28y_t%5Cmid%5Cbeta_t%29 "L = \mu_1(\vec \beta_1)g_1(\vec y_1 \mid \vec \beta_1)\prod_{t=2}^Tf(\vec\beta_t \mid\vec\beta_{t-1})g_t(y_t\mid\beta_t)")
+$$
+L = \mu_1(\vec\beta_1) g_1(\vec y_1 \mid \vec\beta_1)
+    \prod_{t=2}^T \big[ f(\vec\beta_t \mid \vec\beta_{t-1}) g_t(\vec y_t \mid \vec\beta_t) \big]
+$$
 
-where ![g\_t](https://latex.codecogs.com/svg.latex?g_t "g_t") is conditional distribution ![\\vec y\_t](https://latex.codecogs.com/svg.latex?%5Cvec%20y_t "\vec y_t") given ![\\vec\\beta\_t](https://latex.codecogs.com/svg.latex?%5Cvec%5Cbeta_t "\vec\beta_t"), ![f](https://latex.codecogs.com/svg.latex?f "f") is the conditional distribution of ![\\vec\\beta\_t](https://latex.codecogs.com/svg.latex?%5Cvec%5Cbeta_t "\vec\beta_t") given ![\\vec\\beta\_{t-1}](https://latex.codecogs.com/svg.latex?%5Cvec%5Cbeta_%7Bt-1%7D "\vec\beta_{t-1}"), and ![\\mu](https://latex.codecogs.com/svg.latex?%5Cmu "\mu") is the time-invariant distribution of ![\\vec\\beta\_t](https://latex.codecogs.com/svg.latex?%5Cvec%5Cbeta_t "\vec\beta_t"). Let ![w\_t^{(j)}](https://latex.codecogs.com/svg.latex?w_t%5E%7B%28j%29%7D "w_t^{(j)}") be the weight of particle ![j](https://latex.codecogs.com/svg.latex?j "j") at time ![t](https://latex.codecogs.com/svg.latex?t "t") and ![\\vec \\beta\_t^{(j)}](https://latex.codecogs.com/svg.latex?%5Cvec%20%5Cbeta_t%5E%7B%28j%29%7D "\vec \beta_t^{(j)}") be the ![j](https://latex.codecogs.com/svg.latex?j "j")th particle at time ![t](https://latex.codecogs.com/svg.latex?t "t"). Then we ensure the error in our evaluation of terms ![w\_{t-1}^{(j)}f(\\vec\\beta\_t^{(i)} \\mid \\vec\\beta\_{t-1}^{(j)})](https://latex.codecogs.com/svg.latex?w_%7Bt-1%7D%5E%7B%28j%29%7Df%28%5Cvec%5Cbeta_t%5E%7B%28i%29%7D%20%5Cmid%20%5Cvec%5Cbeta_%7Bt-1%7D%5E%7B%28j%29%7D%29 "w_{t-1}^{(j)}f(\vec\beta_t^{(i)} \mid \vec\beta_{t-1}^{(j)})") never exceeds
+Here $g_t$ is the conditional distribution of $\vec y_t$ given $\vec\beta_t$. The transition distribution is $f$, and $\mu_1$ is the initial distribution.
 
-![w\_{t-1}^{(j)} \\frac{u - l}{(u + l)/2}](https://latex.codecogs.com/svg.latex?w_%7Bt-1%7D%5E%7B%28j%29%7D%20%5Cfrac%7Bu%20-%20l%7D%7B%28u%20%2B%20l%29%2F2%7D "w_{t-1}^{(j)} \frac{u - l}{(u + l)/2}")
+Let $w_t^{(j)}$ be the weight of particle $j$ at time $t$. Use $\vec\beta_t^{(j)}$ for particle $j$ at time $t$. The error in the approximation of $w_{t-1}^{(j)}f(\vec\beta_t^{(i)} \mid \vec\beta_{t-1}^{(j)})$ has this upper bound.
 
- where ![u](https://latex.codecogs.com/svg.latex?u "u") and ![l](https://latex.codecogs.com/svg.latex?l "l") are respectively an upper and lower bound of ![f(\\vec\\beta\_t^{(i)} \\mid \\vec\\beta\_{t-1}^{(j)})](https://latex.codecogs.com/svg.latex?f%28%5Cvec%5Cbeta_t%5E%7B%28i%29%7D%20%5Cmid%20%5Cvec%5Cbeta_%7Bt-1%7D%5E%7B%28j%29%7D%29 "f(\vec\beta_t^{(i)} \mid \vec\beta_{t-1}^{(j)})"). The question is how big the error is. Thus, we consider the error in the log-likelihood approximation at the true parameters.
+$$
+w_{t-1}^{(j)} \frac{u - l}{(u + l)/2}
+$$
+
+The values $u$ and $l$ are upper and lower bounds on $f(\vec\beta_t^{(i)} \mid \vec\beta_{t-1}^{(j)})$. Compare the log-likelihood estimates at the parameters used to simulate the data.
 
 ``` r
 ll_compare <- local({
@@ -846,7 +880,7 @@ hist(
   xlab = "Log-likelihood approximation -- no aprox")
 ```
 
-![](man/figures/README-show_comp_arell_aprx-1.png)
+![](man/figures/README-show_comp_arell_aprx-1.png)<!-- -->
 
 ``` r
 hist(
@@ -854,7 +888,7 @@ hist(
   xlab = "Log-likelihood approximation -- aprox")
 ```
 
-![](man/figures/README-show_comp_arell_aprx-2.png)
+![](man/figures/README-show_comp_arell_aprx-2.png)<!-- -->
 
 We can make a t-test for whether there is a difference between the two log-likelihood estimates
 
@@ -918,7 +952,7 @@ print(mean(ll_compare$ll_no_approx), digits = 6)
 
 ### Approximate Observed Information Matrix
 
-Next, we look at approximating the observed information matrix with the method suggested by Poyiadjis, Doucet, and Singh (2011).
+Next, we look at approximating the observed information matrix with the method suggested by Poyiadjis et al. (2011).
 
 <!--
 library(knitr)
@@ -927,6 +961,7 @@ opts_chunk$set(cache.path = paste0(
     file.path("README_cache", "markdown_github"), .Platform$file.sep))
 load_cache("apprx_obs_info")
 -->
+
 ``` r
 ll_func <- mssm(
   fixed = y ~ X1 + X2 + Z, family = poisson(), data = dat,
@@ -942,7 +977,7 @@ system.time(
 ```
 
     ##    user  system elapsed 
-    ## 352.638   1.183  77.434
+    ## 134.758   1.508  32.964
 
 We define a function below to get the approximate gradient and approximate observed information matrix from the returned object. Then we compare the output to the GLM we estimated and to the true parameters.
 
@@ -997,36 +1032,28 @@ out <- get_grad_n_obs_info(mssm_obs_info)
 out$grad
 ```
 
-    ##               (Intercept)                        X1 
-    ##                  0.211341                  0.283541 
-    ##                        X2                         Z 
-    ##                  0.154870                  0.037114 
-    ## F:(Intercept).(Intercept)           F:Z.(Intercept) 
-    ##                  0.080264                 -0.236594 
-    ##           F:(Intercept).Z                     F:Z.Z 
-    ##                 -0.002054                  0.410972 
-    ## Q:(Intercept).(Intercept)           Q:Z.(Intercept) 
-    ##                 -0.361656                  0.654905 
-    ##                     Q:Z.Z 
-    ##                 -0.186215
+    ##               (Intercept)                        X1                        X2 
+    ##                  0.211341                  0.283541                  0.154870 
+    ##                         Z F:(Intercept).(Intercept)           F:Z.(Intercept) 
+    ##                  0.037114                  0.080264                 -0.236594 
+    ##           F:(Intercept).Z                     F:Z.Z Q:(Intercept).(Intercept) 
+    ##                 -0.002054                  0.410972                 -0.361657 
+    ##           Q:Z.(Intercept)                     Q:Z.Z 
+    ##                  0.654905                 -0.186215
 
 ``` r
 # approximate standard errors
 (ses <- sqrt(diag(solve(out$obs_info))))
 ```
 
-    ##               (Intercept)                        X1 
-    ##                   0.04401                   0.02815 
-    ##                        X2                         Z 
-    ##                   0.02920                   0.08919 
-    ## F:(Intercept).(Intercept)           F:Z.(Intercept) 
-    ##                   0.06737                   0.09086 
-    ##           F:(Intercept).Z                     F:Z.Z 
-    ##                   0.03278                   0.04176 
-    ## Q:(Intercept).(Intercept)           Q:Z.(Intercept) 
-    ##                   0.03625                   0.03951 
-    ##                     Q:Z.Z 
-    ##                   0.07010
+    ##               (Intercept)                        X1                        X2 
+    ##                   0.04401                   0.02815                   0.02920 
+    ##                         Z F:(Intercept).(Intercept)           F:Z.(Intercept) 
+    ##                   0.08919                   0.06737                   0.09086 
+    ##           F:(Intercept).Z                     F:Z.Z Q:(Intercept).(Intercept) 
+    ##                   0.03278                   0.04176                   0.03625 
+    ##           Q:Z.(Intercept)                     Q:Z.Z 
+    ##                   0.03951                   0.07010
 
 ``` r
 # look at output for parameters in the observational equation. First, compare 
@@ -1082,29 +1109,30 @@ rbind(
     ## mssm                             0.30322         0.12282 0.4969
     ## standard error                   0.03625         0.03951 0.0701
 
-Supported Families
-------------------
+## Supported Families
 
 The following families are supported:
 
--   The binomial distribution is supported with logit, probit, and cloglog link.
--   The Poisson distribution is supported with square root and log link.
--   The gamma distribution is supported with log link.
--   The normal distribution with identity link (to compare with e.g., a Kalman filter), log link, and the inverse link function.
+- The binomial distribution is supported with logit, probit, and cloglog link.
+- The Poisson distribution is supported with square root and log link.
+- The gamma distribution is supported with log link.
+- The normal distribution with identity link (to compare with e.g., a Kalman filter), log link, and the inverse link function.
 
-Fast Sum-Kernel Approximation
------------------------------
+## Fast Sum-Kernel Approximation
 
-This package contains a simple implementation of the dual-tree method like the one suggested by Gray and Moore (2003) and shown in Klaas et al. (2006). The problem we want to solve is the sum-kernel problem in Klaas et al. (2006). Particularly, we consider the situation where we have ![1,\\dots,N\_q](https://latex.codecogs.com/svg.latex?1%2C%5Cdots%2CN_q "1,\dots,N_q") query particles denoted by ![\\{\\vec Y\_i\\}\_{i=1,\\dots,N\_q}](https://latex.codecogs.com/svg.latex?%5C%7B%5Cvec%20Y_i%5C%7D_%7Bi%3D1%2C%5Cdots%2CN_q%7D "\{\vec Y_i\}_{i=1,\dots,N_q}") and ![1,\\dots,N\_s](https://latex.codecogs.com/svg.latex?1%2C%5Cdots%2CN_s "1,\dots,N_s") source particles denoted by ![\\{\\vec X\_j\\}\_{j=1,\\dots,N\_s}](https://latex.codecogs.com/svg.latex?%5C%7B%5Cvec%20X_j%5C%7D_%7Bj%3D1%2C%5Cdots%2CN_s%7D "\{\vec X_j\}_{j=1,\dots,N_s}"). For each query particle, we want to compute the weights
+The package uses the dual-tree method from Gray and Moore (2003) and Klaas et al. (2006) to approximate sums of weighted kernel values. Let $\lbrace \vec Y_i \rbrace_{i=1,\dots,N_q}$ be the query particles and $\lbrace \vec X_j \rbrace_{j=1,\dots,N_s}$ be the source particles. The normalized weight for each query particle is
 
-![W\_i = \\frac{\\tilde W\_i}{\\sum\_{k = 1}^{N\_q} \\tilde W\_i},\\qquad \\tilde W\_i = \\sum\_{j=1}^{N\_s} \\bar W\_j K(\\vec Y\_i, \\vec X\_j)](https://latex.codecogs.com/svg.latex?W_i%20%3D%20%5Cfrac%7B%5Ctilde%20W_i%7D%7B%5Csum_%7Bk%20%3D%201%7D%5E%7BN_q%7D%20%5Ctilde%20W_i%7D%2C%5Cqquad%20%5Ctilde%20W_i%20%3D%20%5Csum_%7Bj%3D1%7D%5E%7BN_s%7D%20%5Cbar%20W_j%20K%28%5Cvec%20Y_i%2C%20%5Cvec%20X_j%29 "W_i = \frac{\tilde W_i}{\sum_{k = 1}^{N_q} \tilde W_i},\qquad \tilde W_i = \sum_{j=1}^{N_s} \bar W_j K(\vec Y_i, \vec X_j)")
+$$
+W_i = \frac{\tilde W_i}{\sum_{k = 1}^{N_q} \tilde W_k},\qquad
+\tilde W_i = \sum_{j=1}^{N_s} \bar W_j K(\vec Y_i, \vec X_j)
+$$
 
-where each source particle has an associated weight ![\\bar W\_j](https://latex.codecogs.com/svg.latex?%5Cbar%20W_j "\bar W_j") and ![K](https://latex.codecogs.com/svg.latex?K "K") is a kernel. Computing the above is ![\\mathcal{O}(N\_sN\_q)](https://latex.codecogs.com/svg.latex?%5Cmathcal%7BO%7D%28N_sN_q%29 "\mathcal{O}(N_sN_q)") which is major bottleneck if ![N\_s](https://latex.codecogs.com/svg.latex?N_s "N_s") and ![N\_q](https://latex.codecogs.com/svg.latex?N_q "N_q") is large. However, one can use a [k-d tree](https://en.wikipedia.org/wiki/K-d_tree) for the query particles and source particles and exploit that:
+Each source particle has a weight $\bar W_j$, and $K$ is a kernel. Direct evaluation takes $\mathcal{O}(N_sN_q)$ operations. The method uses a [k-d tree](https://en.wikipedia.org/wiki/K-d_tree) for each set of particles.
 
--   ![W\_j K(\\vec Y\_i, \\vec X\_j)](https://latex.codecogs.com/svg.latex?W_j%20K%28%5Cvec%20Y_i%2C%20%5Cvec%20X_j%29 "W_j K(\vec Y_i, \vec X_j)") is almost zero for some pairs of nodes in the two k-d trees.
--   ![K(\\cdot, \\vec X\_j)](https://latex.codecogs.com/svg.latex?K%28%5Ccdot%2C%20%5Cvec%20X_j%29 "K(\cdot, \vec X_j)") is almost identical for some nodes in the k-d tree for the source particles.
+- $\bar W_j K(\vec Y_i, \vec X_j)$ is close to zero for some pairs of nodes in the two k-d trees.
+- $K(\cdot, \vec X_j)$ varies little within some nodes of the source tree.
 
-Thus, a substantial amount of computation can be skipped or approximated with e.g., the centroid in the source node with only a minor loss of precision. The dual-tree approximation method is ![\\mathcal{O}(N\_s\\log N\_s)](https://latex.codecogs.com/svg.latex?%5Cmathcal%7BO%7D%28N_s%5Clog%20N_s%29 "\mathcal{O}(N_s\log N_s)") and ![\\mathcal{O}(N\_q\\log N\_q)](https://latex.codecogs.com/svg.latex?%5Cmathcal%7BO%7D%28N_q%5Clog%20N_q%29 "\mathcal{O}(N_q\log N_q)"). We start by defining a function to simulate the source and query particles (we will let the two sets be identical for simplicity). Further, we plot one draw of simulated points and illustrate the leafs in the k-d tree.
+Thus, a substantial amount of computation can be skipped or approximated with e.g., the centroid in the source node with only a minor loss of precision. The dual-tree approximation method is $\mathcal{O}(N_s\log N_s)$ and $\mathcal{O}(N_q\log N_q)$. We start by defining a function to simulate the source and query particles (we will let the two sets be identical for simplicity). Further, we plot one draw of simulated points and illustrate the leafs in the k-d tree.
 
 ``` r
 ######
@@ -1159,9 +1187,9 @@ invisible(lapply(borders, function(b)
   rect(b[1, "X1"], b[1, "X2"], b[2, "X1"], b[2, "X2"])))
 ```
 
-![](man/figures/README-sim_func-1.png)
+![](man/figures/README-sim_func-1.png)<!-- -->
 
-Next, we compute the run-times for the previous examples and compare the approximations of the un-normalized log weights, ![\\log \\tilde W\_i](https://latex.codecogs.com/svg.latex?%5Clog%20%5Ctilde%20W_i "\log \tilde W_i"), and normalized weights, ![W\_i](https://latex.codecogs.com/svg.latex?W_i "W_i"). The `n_threads` sets the number of threads to use in the methods.
+Next, we compute the run-times for the previous examples and compare the approximations of the un-normalized log weights, $\log \tilde W_i$, and normalized weights, $W_i$. The `n_threads` sets the number of threads to use in the methods.
 
 ``` r
 # run-times
@@ -1176,11 +1204,11 @@ microbenchmark::microbenchmark(
 ```
 
     ## Unit: milliseconds
-    ##         expr     min      lq   mean  median      uq     max neval
-    ##  dual tree 1  109.58  114.52  126.6  115.53  118.07  232.78    10
-    ##  dual tree 4   40.79   41.55   47.2   43.36   48.48   66.86    10
-    ##      naive 1 3263.74 3523.12 3556.4 3556.02 3647.89 3743.59    10
-    ##      naive 4  898.78  976.93 1335.7 1138.00 1286.56 3342.69    10
+    ##         expr     min      lq    mean  median      uq     max neval
+    ##  dual tree 1   36.64   36.78   37.27   37.41   37.56   37.81    10
+    ##  dual tree 4   13.04   13.18   13.23   13.26   13.30   13.34    10
+    ##      naive 1 1067.50 1068.07 1070.96 1069.29 1074.21 1076.65    10
+    ##      naive 4  274.99  275.57  276.00  276.12  276.43  276.62    10
 
 ``` r
 # The functions return the un-normalized log weights. We first compare
@@ -1200,7 +1228,7 @@ hist((o1 - o2)/ abs((o1 + o2) / 2), breaks = 50, main = "",
      xlab = "Delta un-normalized log weights")
 ```
 
-![](man/figures/README-comp_run_times-1.png)
+![](man/figures/README-comp_run_times-1.png)<!-- -->
 
 ``` r
 # then we compare the normalized weights
@@ -1222,9 +1250,9 @@ hist((o1 - o2)/ abs((o1 + o2) / 2), breaks = 50, main = "",
      xlab = "Delta normalized log weights")
 ```
 
-![](man/figures/README-comp_run_times-2.png)
+![](man/figures/README-comp_run_times-2.png)<!-- -->
 
-Finally, we compare the run-times as function of ![N = N\_s = N\_q](https://latex.codecogs.com/svg.latex?N%20%3D%20N_s%20%3D%20N_q "N = N_s = N_q"). The dashed line is "naive" method, the continuous line is the dual-tree method, and the dotted line is dual-tree method using 1 thread.
+Finally, we compare the run-times as function of $N = N_s = N_q$. The dashed line is “naive” method, the continuous line is the dual-tree method, and the dotted line is dual-tree method using 1 thread.
 
 ``` r
 Ns <- 2^(7:14)
@@ -1262,19 +1290,19 @@ meds
 
     ##          method
     ## N         Dual-tree     Naive Dual-tree 1
-    ##   384      0.001715  0.001659    0.003271
-    ##   768      0.003062  0.002737    0.006856
-    ##   1536     0.005478  0.009643    0.011102
-    ##   3072     0.010753  0.051587    0.026246
-    ##   6144     0.022150  0.166788    0.049191
-    ##   12288    0.035632  0.665132    0.092363
-    ##   24576    0.062067  2.560118    0.173363
-    ##   49152    0.114004 10.363843    0.330979
-    ##   98304    0.220485        NA          NA
-    ##   196608   0.481767        NA          NA
-    ##   393216   0.921783        NA          NA
-    ##   786432   1.824274        NA          NA
-    ##   1572864  3.924601        NA          NA
+    ##   384     0.0007694 0.0003533    0.001393
+    ##   768     0.0013243 0.0009353    0.002502
+    ##   1536    0.0018332 0.0030893    0.004018
+    ##   3072    0.0033297 0.0119066    0.007872
+    ##   6144    0.0065857 0.0467329    0.015417
+    ##   12288   0.0113319 0.1866630    0.030732
+    ##   24576   0.0218934 0.7419494    0.062191
+    ##   49152   0.0435429 2.9877582    0.129864
+    ##   98304   0.0873811        NA          NA
+    ##   196608  0.1765894        NA          NA
+    ##   393216  0.3593593        NA          NA
+    ##   786432  0.7304503        NA          NA
+    ##   1572864 1.5309918        NA          NA
 
 ``` r
 par(mar = c(5, 4, 1, 1))
@@ -1282,10 +1310,9 @@ matplot(c(Ns, Ns_xtra) * 3L, meds, lty = 1:3, type = "l", log = "xy",
         ylab = "seconds", xlab = "N", col = "black")
 ```
 
-![](man/figures/README-plot_run_times_N-1.png)
+![](man/figures/README-plot_run_times_N-1.png)<!-- -->
 
-Function Definitions
---------------------
+## Function Definitions
 
 ``` r
 # Stochastic gradient descent for mssm object. The function assumes that the 
@@ -1557,17 +1584,44 @@ adam <- function(
 }
 ```
 
-References
-----------
+## References
 
-Durbin, J., and S. J. Koopman. 1997. “Monte Carlo Maximum Likelihood Estimation for Non-Gaussian State Space Models.” *Biometrika* 84 (3). \[Oxford University Press, Biometrika Trust\]: 669–84. <http://www.jstor.org/stable/2337587>.
+<div id="refs" class="references csl-bib-body hanging-indent">
 
-Gray, Alexander G., and Andrew W. Moore. 2003. “Rapid Evaluation of Multiple Density Models.” In *AISTATS*.
+<div id="ref-Durbin97" class="csl-entry">
 
-Klaas, Mike, Mark Briers, Nando de Freitas, Arnaud Doucet, Simon Maskell, and Dustin Lang. 2006. “Fast Particle Smoothing: If I Had a Million Particles.” In *Proceedings of the 23rd International Conference on Machine Learning*, 481–88. ICML ’06. New York, NY, USA: ACM. <https://doi.acm.org/10.1145/1143844.1143905>.
+Durbin, J., and S. J. Koopman. 1997. “Monte Carlo Maximum Likelihood Estimation for Non-Gaussian State Space Models.” *Biometrika* 84 (3): 669–84. <http://www.jstor.org/stable/2337587>.
 
-Lin, Ming T, Junni L Zhang, Qiansheng Cheng, and Rong Chen. 2005. “Independent Particle Filters.” *Journal of the American Statistical Association* 100 (472). Taylor & Francis: 1412–21. <https://doi.org/10.1198/016214505000000349>.
+</div>
+
+<div id="ref-Gray03" class="csl-entry">
+
+Gray, Alexander G., and Andrew W. Moore. 2003. “Rapid Evaluation of Multiple Density Models.” *AISTATS*.
+
+</div>
+
+<div id="ref-Klaas06" class="csl-entry">
+
+Klaas, Mike, Mark Briers, Nando de Freitas, Arnaud Doucet, Simon Maskell, and Dustin Lang. 2006. “Fast Particle Smoothing: If i Had a Million Particles.” *Proceedings of the 23rd International Conference on Machine Learning* (New York, NY, USA), ICML ’06, 481–88. <https://ora.ox.ac.uk/objects/uuid:c5f8a112-b0b5-4f07-95b4-52f811fcdbeb>.
+
+</div>
+
+<div id="ref-Lin05" class="csl-entry">
+
+Lin, Ming T, Junni L Zhang, Qiansheng Cheng, and Rong Chen. 2005. “Independent Particle Filters.” *Journal of the American Statistical Association* 100 (472): 1412–21. <https://doi.org/10.1198/016214505000000349>.
+
+</div>
+
+<div id="ref-Polyak92" class="csl-entry">
 
 Polyak, B., and A. Juditsky. 1992. “Acceleration of Stochastic Approximation by Averaging.” *SIAM Journal on Control and Optimization* 30 (4): 838–55. <https://doi.org/10.1137/0330046>.
 
-Poyiadjis, George, Arnaud Doucet, and Sumeetpal S. Singh. 2011. “Particle Approximations of the Score and Observed Information Matrix in State Space Models with Application to Parameter Estimation.” *Biometrika* 98 (1). Biometrika Trust: 65–80. <https://www.jstor.org/stable/29777165>.
+</div>
+
+<div id="ref-Poyiadjis11" class="csl-entry">
+
+Poyiadjis, George, Arnaud Doucet, and Sumeetpal S. Singh. 2011. “Particle Approximations of the Score and Observed Information Matrix in State Space Models with Application to Parameter Estimation.” *Biometrika* 98 (1): 65–80. <https://www.jstor.org/stable/29777165>.
+
+</div>
+
+</div>

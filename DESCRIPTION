@@ -1,7 +1,7 @@
 Package: mssm
 Type: Package
 Title: Multivariate State Space Models
-Version: 0.1.6
+Version: 0.1.7
 Authors@R: c(
   person("Benjamin", "Christoffersen", 
          email = "boennecd@gmail.com", 
@@ -22,17 +22,16 @@ BugReports: https://github.com/boennecd/mssm/issues
 URL: https://github.com/boennecd/mssm
 License: GPL-2
 Encoding: UTF-8
-Depends: R (>= 3.5.0), stats, graphics
+Depends: R (>= 4.1.0), stats, graphics
 LinkingTo: Rcpp, RcppArmadillo, testthat, nloptr (>= 1.2.0)
 Imports: Rcpp, nloptr (>= 1.2.0)
 RoxygenNote: 6.1.1
-SystemRequirements: C++11
 Suggests: testthat, Ecdat
 NeedsCompilation: yes
-Packaged: 2022-01-28 14:34:24 UTC; boennecd
-Author: Benjamin Christoffersen [cre, aut]
-    (<https://orcid.org/0000-0002-7182-1346>),
+Packaged: 2026-12-02 21:15:45 UTC; benjaminnon-work
+Author: Benjamin Christoffersen [cre, aut] (ORCID:
+    <https://orcid.org/0000-0002-7182-1346>),
   Anthony Williams [cph]
 Maintainer: Benjamin Christoffersen <boennecd@gmail.com>
 Repository: CRAN
-Date/Publication: 2022-01-31 07:40:10 UTC
+Date/Publication: 2026-12-03 09:30:22 UTC
